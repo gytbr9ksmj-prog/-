@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险客服流程提醒工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+            padding: 6px;
+            font-size: 14px;
+            line-height: 1.35;
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #2c80b9;
+            padding: 8px 10px 6px;
+        }
+        
+        .header h1 {
+            color: #2c80b9;
+            margin-bottom: 4px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .header .description {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .tool-selector {
+            display: flex;
+            gap: 4px;
+            padding: 6px 8px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #e8e8e8;
+            flex-wrap: wrap;
+        }
+        
+        .tool-btn {
+            padding: 4px 6px;
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 2px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 13px;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 90px;
+        }
+        
+        .tool-btn:hover {
+            background: #bae7ff;
+        }
+        
+        .tool-btn.active {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .content-area {
+            padding: 8px;
+            max-height: calc(100vh - 130px);
+            overflow-y: auto;
+        }
+        
+        .process-step {
+            margin-bottom: 6px;
+            border: 1px solid #e8e8e8;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .step-header {
+            padding: 6px 8px;
+            background: #f0f8ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .step-header:hover {
+            background: #e6f7ff;
+        }
+        
+        .step-title {
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .step-indicator {
+            color: #666;
+            font-size: 11px;
+            background: #e8e8e8;
+            padding: 1px 4px;
+            border-radius: 6px;
+        }
+        
+        .step-content {
+            padding: 8px;
+            background: white;
+            display: none;
+        }
+        
+        .step-content.expanded {
+            display: block;
+        }
+        
+        .step-item {
+            margin-bottom: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #e8e8e8;
+        }
+        
+        .step-item:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .step-item-title {
+            margin-bottom: 4px;
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f0f8ff;
+            padding: 3px 6px;
+            border-radius: 2px;
+            border-left: 3px solid #1890ff;
+        }
+        
+        .step-item-content {
+            background: #f9f9f9;
+            padding: 4px 6px;
+            border-radius: 2px;
+            margin-bottom: 4px;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 4px;
+        }
+        
+        .process-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .process-table th, .process-table td {
+            border: 1px solid #e8e8e8;
+            padding: 3px 4px;
+            text-align: left;
+        }
+        
+        .process-table th {
+            background: #f0f7ff;
+            font-weight: 600;
+        }
+        
+        .process-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .dispatch-content {
+            padding: 0;
+        }
+        
+        .dispatch-section {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .dispatch-section:last-child {
+            border-bottom: none;
+        }
+        
+        .dispatch-title {
+            margin-bottom: 4px;
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f0f7ff;
+            padding: 4px 8px;
+            border-radius: 2px;
+        }
+        
+        .dispatch-subtitle {
+            margin: 6px 0 3px 0;
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+            background: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        
+        .dispatch-content .step-item-content {
+            margin-bottom: 2px;
+        }
+        
+        .tip {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            padding: 4px;
+            background: #f0f7ff;
+            border-top: 1px solid #e6f7ff;
+        }
+
+        .special-content {
+            padding: 0;
+        }
+        
+        .special-section {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .special-section:last-child {
+            border-bottom: none;
+        }
+        
+        .special-title {
+            margin-bottom: 4px;
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f0f7ff;
+            padding: 4px 8px;
+            border-radius: 2px;
+        }
+        
+        .special-subtitle {
+            margin: 6px 0 3px 0;
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+            background: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        
+        .highlight {
+            background-color: #fff2e8;
+            padding: 4px 6px;
+            border-radius: 2px;
+            border-left: 2px solid #fa8c16;
+            margin: 4px 0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .workorder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 8px;
+        }
+        
+        .workorder-item {
+            border: 1px solid #e8e8e8;
+            border-radius: 3px;
+            padding: 6px;
+            background: #fafafa;
+        }
+        
+        .workorder-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        
+        .workorder-number {
+            background: #1890ff;
+            color: white;
+            border-radius: 8px;
+            padding: 1px 4px;
+            font-size: 11px;
+            margin-right: 4px;
+        }
+        
+        .workorder-title {
+            font-size: 13px;
+            color: #333;
+            flex: 1;
+            margin-left: 4px;
+        }
+        
+        .workorder-content {
+            font-size: 13px;
+            line-height: 1.3;
+            margin-bottom: 4px;
+        }
+        
+        .workorder-target {
+            background: #e6fffb;
+            border-left: 2px solid #13c2c2;
+            padding: 3px 4px;
+            font-size: 11px;
+            border-radius: 2px;
+        }
+        
+        .target-label {
+            color: #08979c;
+        }
+        
+        .workorder-group {
+            margin-bottom: 10px;
+            border: 1px solid #e8e8e8;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .workorder-group-header {
+            background: #f0f7ff;
+            padding: 6px 8px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .workorder-group-title {
+            color: #1890ff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .workorder-group-content {
+            padding: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 6px;
+        }
+        
+        .workorder-group-item {
+            border: 1px solid #e8e8e8;
+            border-radius: 2px;
+            padding: 4px;
+            background: #fafafa;
+        }
+        
+        .workorder-group-item-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+        
+        .workorder-group-number {
+            background: #1890ff;
+            color: white;
+            border-radius: 6px;
+            padding: 1px 3px;
+            font-size: 10px;
+            margin-right: 3px;
+        }
+        
+        .workorder-group-item-title {
+            font-size: 13px;
+            color: #333;
+        }
+        
+        .workorder-group-item-content {
+            font-size: 13px;
+            line-height: 1.3;
+        }
+        
+        .car-check-list {
+            margin: 4px 0;
+            padding-left: 12px;
+        }
+        
+        .car-check-list li {
+            margin-bottom: 3px;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+        
+        .important-note {
+            background-color: #fff2e8;
+            border-left: 2px solid #fa8c16;
+            padding: 4px 6px;
+            margin: 4px 0;
+            font-size: 13px;
+            border-radius: 2px;
+            font-weight: 500;
+        }
+        
+        .check-item {
+            margin-bottom: 6px;
+            padding: 4px;
+            background: #f9f9f9;
+            border-radius: 2px;
+            border-left: 2px solid #1890ff;
+        }
+        
+        .check-item-title {
+            margin-bottom: 3px;
+            font-size: 13px;
+            color: #1890ff;
+            font-weight: 600;
+            background: #f0f8ff;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        
+        .check-item-content {
+            font-size: 13px;
+            line-height: 1.3;
+        }
+        
+        .level-1 {
+            color: #1890ff;
+            margin: 6px 0 3px 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .level-2 {
+            color: #333;
+            margin: 4px 0 2px 0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .level-3 {
+            margin: 3px 0 2px 0;
+            font-size: 13px;
+        }
+        
+        .level-3-content {
+            padding-left: 8px;
+            margin-bottom: 4px;
+        }
+        
+        .special-point {
+            color: #ff4d4f;
+            font-weight: 600;
+        }
+        
+        .content-text {
+            font-size: 13px;
+            line-height: 1.3;
+            margin-bottom: 3px;
+        }
+        
+        .workorder-type {
+            margin-bottom: 10px;
+            border: 1px solid #e8e8e8;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .workorder-type-header {
+            background: #f0f7ff;
+            padding: 6px 8px;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .workorder-type-title {
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .workorder-type-content {
+            padding: 8px;
+        }
+        
+        .workorder-item {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #e8e8e8;
+        }
+        
+        .workorder-item:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .workorder-item-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        
+        .workorder-item-number {
+            background: #1890ff;
+            color: white;
+            border-radius: 6px;
+            padding: 1px 3px;
+            font-size: 11px;
+            min-width: 14px;
+            text-align: center;
+        }
+        
+        .workorder-item-title {
+            font-size: 13px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .workorder-item-content {
+            font-size: 13px;
+            line-height: 1.3;
+            margin-bottom: 3px;
+        }
+        
+        .workorder-subsection {
+            margin-left: 8px;
+            margin-top: 6px;
+        }
+        
+        .workorder-subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+        
+        .workorder-rule {
+            margin-bottom: 4px;
+            padding-left: 8px;
+            position: relative;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+        
+        .workorder-rule:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #1890ff;
+        }
+        
+        .workorder-highlight {
+            background-color: #fff2e8;
+            padding: 4px 6px;
+            border-radius: 2px;
+            border-left: 2px solid #fa8c16;
+            margin: 4px 0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .workorder-note {
+            background-color: #e6fffb;
+            padding: 4px 6px;
+            border-radius: 2px;
+            border-left: 2px solid #13c2c2;
+            margin: 4px 0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .workorder-warning {
+            background-color: #fff1f0;
+            padding: 4px 6px;
+            border-radius: 2px;
+            border-left: 2px solid #ff4d4f;
+            margin: 4px 0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .compact-text {
+            font-size: 13px;
+            line-height: 1.3;
+            margin: 2px 0;
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 4px 0;
+        }
+        
+        .bold-text {
+            font-weight: 600;
+        }
+        
+        .highlight-bg {
+            background-color: #fff9e6;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header"> 
+            <h1>保险客服流程提醒工具</h1>
+            <p class="description">提供常见易错点提醒，降低工作失误率</p>
+        </div>
+        
+        <div class="tool-selector">
+            <div class="tool-btn active" data-tool="carCheck">车险报案</div>
+            <div class="tool-btn" data-tool="taiping">科技报案</div>
+            <div class="tool-btn" data-tool="dispatch">调度易错点</div>
+            <div class="tool-btn" data-tool="workorder">工单机构特殊点</div>
+            <div class="tool-btn" data-tool="transfer">转网电类型</div>
+        </div>
+        
+        <div class="content-area" id="contentArea">
+            <!-- 内容将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="tip">点击步骤标题展开/折叠详细内容（默认收起状态）</div>
+    </div>
+
+    <script>
+        // 科技报案数据
+        const taipingData = [
+            {
+                title: "查找客户保单",
+                items: [
+                    {
+                        title: "保单查询话术",
+                        content: `<div class="compact-text"><span class="bold-text">请问保单号码是多少？</span>P开头只有一个字母</div>
+<div class="compact-text"><span class="bold-text">请问投/被保险人姓名？</span></div>
+<div class="compact-text"><span class="bold-text">请问被保人证件号码？</span></div>`
+                    },
+                    {
+                        title: "财产险（责任险）特殊查询",
+                        content: `<div class="compact-text">如以上条件都查不到，可通过<span class="highlight-bg">承保管理——财产险投保——保单查询</span>，通过雇员证件号/雇员姓名查询保单</div>`
+                    },
+                    {
+                        title: "核对保险人名称和险种",
+                        content: `<div class="compact-text">若查找客户保单时已询问无需再次询问</div>`
+                    },
+                    {
+                        title: "查询失败处理",
+                        content: `<div class="compact-text">通过所有查询项查找皆未能查询到客户保单，除非客户明确说明不在我司投保，其他情况均需登记，建CC工单提交科技</div>
+<div class="compact-text">工单中需备注原因</div>
+<div class="compact-text"><span class="bold-text">话术：</span>"为了最大程度地保障您的利益，我先帮您登记报案。"</div>
+<div class="important-note"><span class="bold-text">注意：</span>严禁使用类似"找不到保单"的语句回复客户。</div>`
+                    }
+                ]
+            },
+            {
+                title: "出险时间与地点登记",
+                items: [
+                    {
+                        title: "时间要求",
+                        content: `<div class="compact-text">出险时间需具体到<span class="bold-text">"几点"</span></div>`
+                    },
+                    {
+                        title: "地点要求",
+                        content: `<div class="compact-text"><span class="bold-text">请问在什么地方发生的事故？</span></div>
+<div class="compact-text">需登记出险详细地址，省市区路（如是疾病，一般询问医院地址）</div>`
+                    }
+                ]
+            },
+            {
+                title: "出险经过登记",
+                items: [
+                    {
+                        title: "常规险种询问",
+                        content: `<div class="compact-text"><span class="bold-text">请问受损标的的名称？</span></div>
+<div class="compact-text"><span class="bold-text">请问是否有人伤？</span>因XXX（出险原因）造成X人受伤。</div>
+<div class="compact-text"><span class="bold-text">伤者信息：</span>姓名、身份证号（无法提供身份证的需询问性别+年龄）+受伤部位+是否到医院就诊、需住院。</div>
+<div class="compact-text"><span class="bold-text">请问是否有物损？</span></div>
+<div class="compact-text">1、涉及物损：因XXX（出险原因）造成XXX（出险标的名称）有损</div>
+<div class="compact-text">2、XXX（出险标的名称）型号为XXX（机器损坏险/施工机械保险询问），损失情况为XXX</div>
+<div class="compact-text">3、施救情况为XXX</div>
+<div class="compact-text">4、涉及盗抢、交通事故、火灾等：需根据实际情况记录已经报警或已提醒报警</div>`
+                    },
+                    {
+                        title: "责任险询问",
+                        content: `<div class="compact-text"><span class="bold-text">请问三者是否有人伤？</span></div>
+<div class="compact-text"><span class="bold-text">请问有几人受伤？</span>请问人伤是否送医院就诊？</div>
+<div class="compact-text"><span class="bold-text">请问对方有物损吗？</span>请问损坏了什么物品？请问采取了什么施救措施？</div>
+<div class="important-note">所有责任险报案<span class="bold-text">"报案险因类型"和"报案出险原因"选择"法律责任"</span></div>`
+                    },
+                    {
+                        title: "船舶险询问",
+                        content: `<div class="compact-text"><span class="bold-text">请问造成了什么损失</span>（船损、船号、人伤、货物损失）</div>
+<div class="compact-text"><span class="bold-text">请问损失情况为XXX</span></div>
+<div class="compact-text"><span class="bold-text">请问是否报港监、施救与否？</span></div>`
+                    },
+                    {
+                        title: "进口货运险询问",
+                        content: `<div class="compact-text"><span class="bold-text">请问受损货物名称？</span></div>
+<div class="compact-text"><span class="bold-text">请问货物是否采取施救措施？</span></div>
+<div class="compact-text"><span class="bold-text">请问起运时间、货运路线、运输工具</span></div>`
+                    },
+                    {
+                        title: "意健险询问",
+                        content: `<div class="compact-text"><span class="bold-text">请问是什么原因受伤的？</span></div>
+<div class="compact-text"><span class="bold-text">请问伤者什么部位受伤了呢？</span></div>
+<div class="compact-text"><span class="bold-text">请问在哪个医院就诊？</span></div>
+<div class="compact-text"><span class="bold-text">"请问医疗费用多少钱？"</span></div>
+<div class="compact-text">需询问姓名与证件号，若客户不清楚不必追问</div>
+<div class="compact-text"><span class="bold-text">请问医疗费多少钱？</span>如客户不清楚，需询问预估是否超5000元</div>`
+                    }
+                ]
+            },
+            {
+                title: "损失情况登记",
+                items: [
+                    {
+                        title: "估损总则",
+                        content: `<div class="compact-text">询问来电人预估金额填写，客户无法提供，则统一登记999</div>`
+                    }
+                ]
+            },
+            {
+                title: "报案人和联系方式登记",
+                items: [
+                    {
+                        title: "登记要求",
+                        content: `<div class="compact-text">报案人不追问全名。需登记正确书写方式</div>
+<div class="compact-text">固定电话，<span class="bold-text">"为了方便联系您，除了来电您还有其他联系方式吗？"</span></div>
+<div class="compact-text">请问您是被保人家人还是业务员根据客户回复选择</div>`                       
+                    }
+                ]
+            },
+            {
+                title: "重要事项告知",
+                items: [
+                    {
+                        title: "标准话术",
+                        content: `<div class="compact-text"><span class="bold-text">您的报案已受理，请保持电话畅通并请保留好相关单证和票据，后续请按工作人员指引处理。</span></div>`
+                    },
+                    {
+                        title: "注意事项",
+                        content: `<div class="compact-text">座席无需判断报案内容是否属于保险责任范围</div>
+<div class="compact-text">对于客户的提问，若在知识库中没有相关答案，不要随意回复客户，也不要向来电人提出任何可能出现偏差的个人意见</div>`
+                    }
+                ]
+            }
+        ];
+
+        // 调度易错点数据
+        const dispatchData = [
+            {
+                title: "车险调度易错点",
+                items: [
+                    {
+                        title: "定损任务处理",
+                        content: "若案件注销后（或其中一个险种注销），系统无法新增定损任务时：",
+                        table: {
+                            headers: ["情况", "处理流程"],
+                            rows: [
+                                ["机构来电", "指引其重开赔案后再次来电调度任务"],
+                                ["报案人或被保险人来电", "在案件中备注定损信息并派工，同时登记客诉催办工单提交机构处理（需注明案件已注销无法调度，请机构重开赔案）"],
+                                ["其他人来电", "指引来电人与被保险人联系重开赔案并同时在案件中备注定损信息并派工"]
+                            ]
+                        }
+                    },
+                    {
+                        title: "预约定损",
+                        content: "<span class='bold-text'>注：</span>受理预约定损时需提醒客户预约定损时间为调度时间并非查勘员到达现场时间"
+                    },
+                    {
+                        title: "定损复勘 - 四川成都",
+                        content: "1、若客户来电要求案件定损复勘时，客服需备注（车牌号、任务地址、联系人及电话）并电话通知原定损员，若原定损员未上班则通知复勘任务地址所在区域任意值班查勘员。<br>2、如来电人为修理厂，则指引其自行联系定损员进行复勘，可告知定损员电话。"
+                    },
+                    {
+                        title: "定损复勘 - 深圳",
+                        content: "车辆定损完毕需复勘验车按机构排班表中的派工原则要求进行区域派工"
+                    },
+                    {
+                        title: "取消任务",
+                        content: "不受理查勘定损员、理赔人员等机构人员、业务员代理人来电取消车险查勘定损任务，指引查勘定损员0提交定损任务或通知客户来电95589取消任务"
+                    },
+                    {
+                        title: "改派任务 - 视频案件改线下",
+                        content: "每天早8:00-晚19:00仅受理指定查勘员来电改派线下，非指定查勘员需联系指定查勘员三通，每天晚19:00-次日早8:00可正常受理"
+                    },
+                    {
+                        title: "改派任务 - 非视频案件改派（可受理）",
+                        content: "1、任务地址登记有误或任务地址变更，需与查勘员确认客户是否已到达变更后的任务地址<br>2、新增损失类型可调度受理<br>3、查勘员自述系统故障，无法看到任务，要求重新调度<br>4、查勘员来电称其'不值班'或'该区域不是他值班'调度案件有误且要求改派<br>5、团车案件的任务改派"
+                    },
+                    {
+                        title: "改派任务 - 非视频案件改派（不可受理）",
+                        content: "1、查勘员来电将其他人工号下的任务改派到自己工号下<br>2、不受理查勘员来电将自己工号下任务改派至其他工号<br>3、查勘员来电告知机构超权限案件需改派处理"
+                    },
+                    {
+                        title: "一个险种已结案的定损任务改派",
+                        content: "客户来电报定损时，在案件中备注定损地址，并电话通知该定损任务当前处理人员，告知客户的报定损需求，由该人员进行定损或自行转交任务到相应的定损任务。"
+                    }
+                ]
+            },
+            {
+                title: "非车险调度易错点",
+                items: [
+                    {
+                        title: "死亡案件调度派工 - 意健险",
+                        content: "意健险死亡案件需客服手动创建任务并调度及电话通知（系统会弹屏提醒）<br>1、若为死亡案件且不允许新增任务时，则电话通知流程图中的被派工查勘员<br>2、若为集中作业处理的死亡案件则无需电话通知"
+                    },
+                    {
+                        title: "新核心团财险案件",
+                        content: "需电话通知可点击【全景视图】-查看案件全景视图主流程中显示初勘或查理算的人员。"
+                    },
+                    {
+                        title: "改派任务 - 家财险改派",
+                        content: "原视频查勘（线上）案件，当机构人员来电改派线下时，客服优先勾选'视频改派'并运行调度指引则派工线下班表；若无法运行调度指引则需由来电人提供被改派工号，客服可按来电人提供的工号完成案件任务改派"
+                    }
+                ]
+            }
+        ];
+
+        // 转网电类型数据
+        const transferData = [
+            {
+                title: "转电网销类型规则",
+                items: [
+                    {
+                        title: "基本规则",
+                        content: "1、符合电网销投保的转接电网销，具体场景见车险/非车险投保及续保；"
+                    },
+                
+                    {
+                        title: "转接时间与方式",
+                        content: "<span class='bold-text'>8:30-19:00</span>电话转接电网销<span class='bold-text'>051082340503</span>"
+                    },
+                    {
+                        title: "参考话术",
+                        content: "<span class='bold-text'>“请您不要挂断电话，我马上为您转接到网销团队为您服务，请您稍等。”</span>",
+                        highlight: true
+                    },
+                    {
+                        title: "转接失败处理",
+                        content: "仅转接1次，如转接不成功或20:30至次日8:30非网电上班时间，则记录客诉工单由电销客服跟处理。"
+                    }
+                ]
+            }
+        ];
+
+        // 车险报案数据
+        const carCheckData = [
+            {
+                title: "报案前基础信息确认",
+                items: [
+                    {
+                        title: "查询保单信息",
+                        content: `<div class="compact-text">1、当用一项信息查不到时，转为询问下一项信息；</div>
+<div class="compact-text">2、除非通过系统自动识别的客户信息中的身份证号查到了保单，否则车牌号的顺序必须优先于身份证号；</div>
+<div class="compact-text">3、客户无法提供被保险人身份证号或被保险人是单位时，马上询问是否有保单号码。</div>
+<div class="compact-text">4、其他情况下顺序可以视实际情况灵活调整。</div>`
+                    },
+                    {
+                        title: "核对保单",
+                        content: `<div class="compact-text"><span class="bold-text">除查询条件外还需主动与客户核对保单以下任意两项信息：</span></div>
+<div class="compact-text">车牌号、被保险人名称、厂牌型号、发动机号、车架号、保单号、被保险人证件号码。</div>
+<div class="compact-text"><span class="bold-text">注：</span>在核对之前若客户已主动提供了保单信息的则无需再次与客户确定，客服自行在系统中进行核对。</div>`
+                    },
+                    {
+                        title: "出险时间、报案人、驾驶员",
+                        content: `<div class="compact-text"><span class="bold-text">出险时间：</span>确认到小时。如客户称现在或刚刚发生的事故，则无需修改出险时间。</div>
+<div class="compact-text">停放受损/停放被盗案件无需询问车辆停放时间，询问发现受损时间即可。</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">核实报案人：</span></div>
+<div class="compact-text">来电弹屏中无客户姓名，询问姓氏即可，无需逐字核对。如：刘女士/苏先生</div>
+<div class="compact-text"><span class="bold-text">特殊：</span>辽宁、上海承保的案件需要记录报案人全名。</div>
+<div class="compact-text"><span class="bold-text">不受理业务员和三者客户报案：</span></div>
+<div class="compact-text">不受理业务员来电代报案。客服询问当事人电话，由客服主动外拨联系当事人了解案件情况，记录案件。</div>
+<div class="compact-text">优先指引三者联系被保险人来电报案，若三者不愿意联系被保险人时，可询问被保险人电话并外拨登记案件；</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">所有案件核实本车驾驶员：</span></div>
+<div class="compact-text"><span class="bold-text">询问驾驶员姓名需逐字核对，建议话术：</span>请问发生事故时本车驾驶员姓名？</div>
+<div class="compact-text"><span class="bold-text">被盗事故必说话术：</span>请问停放时本车驾驶员姓名？</div>
+<div class="compact-text"><span class="bold-text">注：</span>停放期间受损的案件不需询问驾驶员姓名。报案页面中的驾驶员姓名栏填写"无"</div>`
+                    }
+                ]
+            },
+            {
+                title: "出险经过",
+                items: [
+                    {
+                        title: "碰撞类事故",
+                        content: `<div class="compact-text"><span class="bold-text">单方事故：</span></div>
+<div class="compact-text">1、请问您的车撞（刮、蹭、擦）到什么物体？</div>
+<div class="compact-text">2、请问是否只有本车损，不涉及人伤及其他物体损失？</div>
+<div class="compact-text">3、非停放中受损且无法判断出险原因或客户不确定的，均选择碰撞与物体碰撞</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">多方事故（含双方事故）：</span></div>
+<div class="compact-text">1、请问对方的车牌号是多少?</div>
+<div class="compact-text">2、请问对方的联系方式您有吗？（若报案人有提供则录入，如拒绝提供或告知无法提供则不继续追问）</div>
+<div class="compact-text">3、请问是否只有双方车损，不涉及人伤及其他物体损失？</div>`
+                    },
+                    {
+                        title: "多车连环追尾的事故",
+                        content: `<div class="compact-text">多车连环追尾的事故，需记录共几车相撞，记录最前面、最后面、以及标的车前面和后面的车辆的车牌。</div>
+<div class="compact-text">注明标的车是位于最前还是最后还是中间。</div>`
+                    },
+                    {
+                        title: "牵引车特殊点",
+                        content: `<div class="compact-text">不论是否在我司投保，均需要在出险经过中记录挂车车牌号码。</div>
+<div class="compact-text">若在我司投保的，需要登记挂车报案，并在报案中备注挂车的报案号，在挂车的案件中备注拖头车的报案号。</div>`
+                    },
+                    {
+                        title: "人伤",
+                        content: `<div class="compact-text">客服需要在线对客户询问并记录以下事项：</div>
+<div class="compact-text">伤者身份（本车司机、本车车上人员、三者人伤），无需询问伤者姓名和受伤部位。</div>
+<div class="compact-text">若在人伤损失录入页面弹出提示："该车辆存在车加意保单，请先判断人伤身份是否为本车司机或车上人员；记名保单仅受理勾选被保人同步报案，非记名保单可按客户提供的人员信息录入</div>`
+                    },
+                    {
+                        title: "水淹车",
+                        content: `<div class="compact-text">简要记录水淹经过(原因)；提醒不要打火发动车辆</div>`
+                    },
+                    {
+                        title: "盗抢案件",
+                        content: `<div class="compact-text">向派出所报案</div>`
+                    },
+                    {
+                        title: "玻璃险",
+                        content: `<div class="compact-text">需要与客户确认是哪块玻璃受损，车身有无损失，车身有损不勾选玻璃单破</div>`
+                    },
+                    {
+                        title: "车身划痕险",
+                        content: `<div class="compact-text">区分划痕和碰撞，有无明显凹凸变形痕迹</div>`
+                    },
+                    {
+                        title: "自燃案件",
+                        content: `<div class="compact-text">发生碰撞时询问是碰撞前起火的或碰撞后起火</div>`
+                    }
+                ]
+            },
+            {
+                title: "出险地点及目前所在位置",
+                items: [
+                    {
+                        title: "电子地图定位要求",
+                        content: `<div class="compact-text"><span class="bold-text">所有车险报案须使用电子地图定位保留经纬度</span>，如提交报案时经纬度为空，系统将弹屏提示"使用电子地图定位"。</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">地址搜索不到处理：</span></div>
+<div class="compact-text">如客户提供的地址在地图中搜索不到，则按照客户描述直接在地址栏中录入，同时删除报案页面中的经纬度。</div>
+<div class="compact-text">按照如下格式录入：省/直辖市+市+区/县+道路名称+XXX号或标志性建筑物名称。</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">车辆行驶中：</span></div>
+<div class="compact-text">按照出险地址派工。</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">高速路出险：</span></div>
+<div class="compact-text">高速路出险询问到区/县即可，按照如下格式录入：省/直辖市+市+区/县+XXX高速,案件标记注意勾选高速出险</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">特殊情况：</span></div>
+<div class="compact-text">非现场案件/客户无法告知具体出险地址则按车辆目前所在地的地址录入（跨境车如已回到香港/澳门时，按照境内出险地址登记，备注客户已回香港/澳门）；</div>
+<div class="compact-text">当保单为"出境车商业险"时，出险地址中自动增加国家选择，当选择了其他国家后，省市区可以为空不录入；</div>
+<div class="section-divider"></div>
+<div class="compact-text"><span class="bold-text">注意事项：</span></div>
+<div class="compact-text">（1）北京保单需按五段式定位地址录入，即北京-区域-街道-路口-详细地址，如无法定位时按"出险地不详"按钮录入地址。</div>
+<div class="compact-text">（2）经保险责任判断指引为需拒赔案件，则在出险地址中点击"出险地不详"即可，无需使用电子地图定位。</div>
+<div class="compact-text">（3）如不确定出险地点（如涉及停放受损、盗抢案件），则需登记发现标的车受损的地点，并在出险经过中注明此情况。</div>`
+                    },
+                    {
+                        title: "无法行驶",
+                        content: `<div class="compact-text">询问车辆是否能正常行驶并根据客户描述勾选案件标记中"无法行驶"选项（仅标的车），凡涉及水淹车/车辆水箱漏水或底盘漏油/客户反馈无法确定车辆能否行驶均勾选</div>`
+                    },
+                    {
+                        title: "拖车询问",
+                        content: `<div class="compact-text">仅针对报案页面中勾选了"符合救援"且无法行驶的案件需与客户确认是否需要事故拖车。</div>
+<div class="compact-text">无需客服手动取消"符合救援"勾选。（非现场案件无需询问）</div>`
+                    }
+                ]
+            },
+            {
+                title: "确认联系方式及指引及重要信息告知",
+                items: [
+                    {
+                        title: "号码核对和重要信息告知",
+                        content: `<div class="compact-text">询问客户联系方式，可核对电话后四位</div>
+<div class="compact-text"><span class="bold-text">案件所有信息等完成后点击报警指引，根据系统指引告知，并点击确定</span></div>`
+                    }
+                ]
+            },
+
+        ];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const contentArea = document.getElementById('contentArea');
+            const toolBtns = document.querySelectorAll('.tool-btn');
+            
+            let currentTool = 'carCheck'; // 默认工具为车险报案
+            
+            // 生成流程内容
+            function generateProcessContent() {
+                if (currentTool === 'taiping') {
+                    generateTaipingContent();
+                } else if (currentTool === 'dispatch') {
+                    generateDispatchContent();
+                } else if (currentTool === 'transfer') {
+                    generateTransferContent();
+                } else if (currentTool === 'workorder') {
+                    generateWorkOrderContent();
+                } else if (currentTool === 'carCheck') {
+                    generateCarCheckContent();
+                }
+            }
+            
+            // 生成科技报案内容
+            function generateTaipingContent() {
+                contentArea.innerHTML = '';
+                
+                taipingData.forEach((step, index) => {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = 'process-step';
+                    
+                    const stepHeader = document.createElement('div');
+                    stepHeader.className = 'step-header';
+                    stepHeader.innerHTML = `
+                        <div class="step-title">${step.title}</div>
+                        <div class="step-indicator">${index + 1}/${taipingData.length}</div>
+                    `;
+                    
+                    const stepContent = document.createElement('div');
+                    stepContent.className = 'step-content';
+                    // 默认收起状态
+                    
+                    step.items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'check-item';
+                        
+                        const contentHTML = `
+                            <div class="check-item-title">${item.title}</div>
+                            <div class="check-item-content">${item.content}</div>
+                        `;
+                        
+                        itemElement.innerHTML = contentHTML;
+                        stepContent.appendChild(itemElement);
+                    });
+                    
+                    stepElement.appendChild(stepHeader);
+                    stepElement.appendChild(stepContent);
+                    contentArea.appendChild(stepElement);
+                    
+                    // 添加点击展开/折叠功能
+                    stepHeader.addEventListener('click', function() {
+                        stepContent.classList.toggle('expanded');
+                    });
+                });
+            }
+            
+            // 生成车险报案内容
+            function generateCarCheckContent() {
+                contentArea.innerHTML = '';
+                
+                carCheckData.forEach((step, index) => {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = 'process-step';
+                    
+                    const stepHeader = document.createElement('div');
+                    stepHeader.className = 'step-header';
+                    stepHeader.innerHTML = `
+                        <div class="step-title">${step.title}</div>
+                        <div class="step-indicator">${index + 1}/${carCheckData.length}</div>
+                    `;
+                    
+                    const stepContent = document.createElement('div');
+                    stepContent.className = 'step-content';
+                    // 默认收起状态
+                    
+                    step.items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'check-item';
+                        
+                        const contentHTML = `
+                            <div class="check-item-title">${item.title}</div>
+                            <div class="check-item-content">${item.content}</div>
+                        `;
+                        
+                        itemElement.innerHTML = contentHTML;
+                        stepContent.appendChild(itemElement);
+                    });
+                    
+                    stepElement.appendChild(stepHeader);
+                    stepElement.appendChild(stepContent);
+                    contentArea.appendChild(stepElement);
+                    
+                    // 添加点击展开/折叠功能
+                    stepHeader.addEventListener('click', function() {
+                        stepContent.classList.toggle('expanded');
+                    });
+                });
+            }
+            
+            // 生成调度易错点内容
+            function generateDispatchContent() {
+                contentArea.innerHTML = '';
+                
+                const dispatchContainer = document.createElement('div');
+                dispatchContainer.className = 'dispatch-content';
+                
+                dispatchData.forEach(section => {
+                    const sectionElement = document.createElement('div');
+                    sectionElement.className = 'dispatch-section';
+                    
+                    // 添加主标题
+                    const titleElement = document.createElement('div');
+                    titleElement.className = 'dispatch-title';
+                    titleElement.textContent = section.title;
+                    sectionElement.appendChild(titleElement);
+                    
+                    // 添加内容项
+                    section.items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'step-item';
+                        
+                        let contentHTML = `
+                            <div class="dispatch-subtitle">${item.title}</div>
+                            <div class="step-item-content">${item.content}</div>
+                        `;
+                        
+                        // 如果有表格数据，添加表格
+                        if (item.table) {
+                            let tableHTML = '<div class="table-container"><table class="process-table"><thead><tr>';
+                            
+                            // 添加表头
+                            item.table.headers.forEach(header => {
+                                tableHTML += `<th>${header}</th>`;
+                            });
+                            tableHTML += '</tr></thead><tbody>';
+                            
+                            // 添加表格行
+                            item.table.rows.forEach(row => {
+                                tableHTML += '<tr>';
+                                row.forEach(cell => {
+                                    tableHTML += `<td>${cell}</td>`;
+                                });
+                                tableHTML += '</tr>';
+                            });
+                            
+                            tableHTML += '</tbody></table></div>';
+                            contentHTML += tableHTML;
+                        }
+                        
+                        itemElement.innerHTML = contentHTML;
+                        sectionElement.appendChild(itemElement);
+                    });
+                    
+                    dispatchContainer.appendChild(sectionElement);
+                });
+                
+                contentArea.appendChild(dispatchContainer);
+            }
+
+            // 生成转网电类型内容
+            function generateTransferContent() {
+                contentArea.innerHTML = '';
+                
+                const transferContainer = document.createElement('div');
+                transferContainer.className = 'special-content';
+                
+                transferData.forEach(section => {
+                    const sectionElement = document.createElement('div');
+                    sectionElement.className = 'special-section';
+                    
+                    // 添加主标题
+                    const titleElement = document.createElement('div');
+                    titleElement.className = 'special-title';
+                    titleElement.textContent = section.title;
+                    sectionElement.appendChild(titleElement);
+                    
+                    // 添加内容项
+                    section.items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'step-item';
+                        
+                        let contentHTML = `
+                            <div class="special-subtitle">${item.title}</div>
+                            <div class="step-item-content">${item.content}</div>
+                        `;
+                        
+                        // 如果有高亮内容，添加高亮样式
+                        if (item.highlight) {
+                            contentHTML = `
+                                <div class="special-subtitle">${item.title}</div>
+                                <div class="highlight">${item.content}</div>
+                            `;
+                        }
+                        
+                        itemElement.innerHTML = contentHTML;
+                        sectionElement.appendChild(itemElement);
+                    });
+                    
+                    transferContainer.appendChild(sectionElement);
+                });
+                
+                contentArea.appendChild(transferContainer);
+            }
+
+            // 生成工单机构特殊点内容
+            function generateWorkOrderContent() {
+                contentArea.innerHTML = '';
+                
+                const workOrderContainer = document.createElement('div');
+                workOrderContainer.className = 'special-content';
+                
+                // 异常扣款短信
+                const abnormalSmsSection = document.createElement('div');
+                abnormalSmsSection.className = 'workorder-type';
+                abnormalSmsSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">异常扣款短信</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-content">
+                                客户再次来电反馈问题未解决时，请客户关注"太平财险好服务"微信公众号，通过微信人工客服反馈。
+                            </div>
+                            <div class="workorder-subsection">
+                                <div class="workorder-subtitle">微信客服处理流程：</div>
+                                <div class="workorder-rule">登记客诉催办工单提交所属机构</div>
+                                <div class="workorder-rule">无法得知所属机构则按客户所在地机构提交</div>
+                                <div class="workorder-rule">客户所在地无机构，涉及分公司则选"太平财险保险有限公司"提交</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(abnormalSmsSection);
+                
+                // 系统自动带出规则
+                const autoSystemSection = document.createElement('div');
+                autoSystemSection.className = 'workorder-type';
+                autoSystemSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">系统自动带出规则</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-note">
+                            通过查保单/查理赔系统自动带出，无需客服再做判断修改。
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">1</div>
+                                <div class="workorder-item-title">系统未自动带出时</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                需客服手动选择（参考呼入操作手册涉及分公司勾选）
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">2</div>
+                                <div class="workorder-item-title">车险案件定损问题</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                客诉工单的投诉/诉求原因为"理赔-定核损"时，需根据客诉工单"任务情况"对应损失标的定损任务所在机构，手动修改涉及分公司或中支。
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">3</div>
+                                <div class="workorder-item-title">涉及多个机构</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                可增加机构勾选，第一个分公司为主涉及分公司，工单按主涉及分公司流转。
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(autoSystemSection);
+                
+                // 手动选择规则
+                const manualSelectSection = document.createElement('div');
+                manualSelectSection.className = 'workorder-type';
+                manualSelectSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">手动选择规则</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">1</div>
+                                <div class="workorder-item-title">车险强制搭售车加意问题</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                需手动改为"个人非车险"
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">2</div>
+                                <div class="workorder-item-title">太平财险总公司工作人员服务问题</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                服务态度、服务技能问题，手动选择"太平财产保险有限公司"提交
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">3</div>
+                                <div class="workorder-item-title">保险师平台医保无忧问题</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                承保续保问题，手动选择"浙江"提交
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">4</div>
+                                <div class="workorder-item-title">车险电销/网销问题</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-rule">客服专员服务态度、服务技能</div>
+                                <div class="workorder-rule">销售误导、电销条款费率</div>
+                                <div class="workorder-rule">销售端所承诺与实际不符等涉及销售环节的相关问题</div>
+                                <div class="workorder-rule">电销承保出单问题</div>
+                                <div class="workorder-rule">支付宝/蚂蚁金服投保车险相关问题</div>
+                                <div class="workorder-highlight">
+                                    <strong>注意：</strong>支付宝/蚂蚁金服问题需在工单中备注车牌号；新车未上牌也需备注"新车未上牌"
+                                </div>
+                                <div class="workorder-note">
+                                    以上问题均手动选择"网电业务部"
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(manualSelectSection);
+                
+                // 投诉工单
+                const complaintSection = document.createElement('div');
+                complaintSection.className = 'workorder-type';
+                complaintSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">投诉工单</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">常规</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">投诉人身份：</div>
+                                    <div class="workorder-rule">全部</div>
+                                    <div class="workorder-rule">其他无法确认投诉人身份的</div>
+                                </div>
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">场景：</div>
+                                    <div class="workorder-rule">客户表示已向保监会、行业协会等监管机构反馈或投诉</div>
+                                    <div class="workorder-warning">
+                                        <strong>注意：</strong>如该问题已登记催办，应重新登记投诉工单
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">特殊点</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">投诉人身份：</div>
+                                    <div class="workorder-rule">非修理厂/服务商、业务员/代理人、潜在客户</div>
+                                </div>
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">场景：</div>
+                                    <div class="workorder-rule">客户明确提出投诉，经解释安抚在线化解不成功</div>
+                                    <div class="workorder-rule">客户首次投诉（不含催办升级）全险种</div>
+                                    <div class="workorder-highlight">
+                                        <strong>处理方式：</strong>转接"各分公司首站化解人"转接成功登记”催办工单“
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="workorder-note">
+                            <strong>转接说明：</strong>
+                            <div class="workorder-rule">转接时间：工作日9:00-12:00、14:00-18:00（吉林不区分工作日需24小时转接）</div>
+                            <div class="workorder-rule">转接1次（涉及AB角则各转接1次）</div>
+                            <div class="workorder-rule">非工作时间/客户不接受转接/首站化解对接人无法接通等情况转接失败则登记投诉</div>
+                            <div class="workorder-rule">涉及车险双代案件则转接联系处理地机构</div>
+                            <div class="workorder-rule">涉及各险种，可通过客诉工单自主登记页面进行险种判断；若无法判断险种则登记投诉工单</div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(complaintSection);
+                
+                // 催办工单
+                const followUpSection = document.createElement('div');
+                followUpSection.className = 'workorder-type';
+                followUpSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">催办工单</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">常规</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">投诉人身份：</div>
+                                    <div class="workorder-rule">全部</div>
+                                </div>
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">场景：</div>
+                                    <div class="workorder-rule">投诉化解成功，但仍需机构跟进处理的</div>
+                                    <div class="workorder-rule">其他常规催办工单</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">特殊点</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">场景：</div>
+                                    <div class="workorder-rule">客户来电催办定损进度或定损金额</div>
+                                    <div class="workorder-highlight">
+                                        <strong>处理方式：</strong>除电话催办还需登记业务催办工单
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(followUpSection);
+                
+                // 抱怨引导工单
+                const complaintGuideSection = document.createElement('div');
+                complaintGuideSection.className = 'workorder-type';
+                complaintGuideSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">抱怨引导工单</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">常规</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">投诉人身份：</div>
+                                    <div class="workorder-rule">全部</div>
+                                </div>
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">场景：</div>
+                                    <div class="workorder-rule">客户未明确提出投诉，仅有投诉意向</div>
+                                    <div class="workorder-rule">如"如果处理不好就投诉"、"否则就投诉"</div>
+                                    <div class="workorder-rule">如"不然就投诉监管"、提及媒体、上访等敏感词</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">特殊点</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">投诉人身份：</div>
+                                    
+                                    <div class="workorder-rule">修理厂/服务商、业务员/代理人、潜在客户及其他无法确认投诉人身份</div>
+                                </div>
+                                <div class="workorder-subsection">
+                                    <div class="workorder-subtitle">场景：</div>
+                                    <div class="workorder-rule">客户明确提出投诉，但化解不成功</div>
+                                    <div class="workorder-rule">客户首次投诉（不含催办升级）全险种</div>
+                                    <div class="workorder-highlight">
+                                        <strong>处理方式：</strong>转接"各分公司首站化解人"
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="workorder-note">
+                            <strong>转接说明：</strong>
+                            <div class="workorder-rule">转接时间：工作日9:00-12:00、14:00-18:00（吉林不区分工作日需24小时转接）</div>
+                            <div class="workorder-rule">转接1次（涉及AB角则各转接1次）</div>
+                            <div class="workorder-rule">非工作时间/客户不接受转接/首站化解对接人无法接通等情况转接失败则登记抱怨引导</div>
+                            <div class="workorder-rule">涉及车险双代案件则转接联系处理地机构</div>
+                            <div class="workorder-rule">涉及各险种，可通过客诉工单自主登记页面进行险种判断；若无法判断险种则登记投诉工单</div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(complaintGuideSection);
+                
+                // 建议/表扬工单
+                const suggestionSection = document.createElement('div');
+                suggestionSection.className = 'workorder-type';
+                suggestionSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">建议/表扬工单</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">投诉人身份</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                内部人员来电投诉（如业务员、查勘员）
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">场景</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-rule">投诉内容是针对公司内部操作流程、工作效率、规章制度、管理办法、内部员工服务态度（投诉95589的除外）等投诉</div>
+                                <div class="workorder-rule">不同意通过公司内部（OA、客诉等）办公流程反馈，不同意向机构投诉管理岗反馈，强烈要求客服受理的</div>
+                            </div>
+                        </div>
+                        <div class="workorder-note">
+                            <strong>内部人员的常见投诉问题（不涉及客户保单/案件）：</strong>
+                            <div class="workorder-rule">投诉核保核损核赔时效等问题</div>
+                            <div class="workorder-rule">投诉录单慢、报价慢等问题</div>
+                            <div class="workorder-rule">投诉双代案件处理争议问题</div>
+                            <div class="workorder-rule">投诉离职相关等管理问题</div>
+                            <div class="workorder-rule">投诉业务绩效核算相关问题</div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(suggestionSection);
+                
+                // 咨询工单
+                const consultationSection = document.createElement('div');
+                consultationSection.className = 'workorder-type';
+                consultationSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">咨询工单</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">来电人身份</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                全部
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">场景</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-rule">官微自助投保询价问题反馈</div>
+                                <div class="workorder-rule">关于客户来电咨询车险"好投保"平台相关问题时，严格按照FAQ内容进行解答，未在问答中体现的下发"业务咨询"工单至意向承保机构进行解答</div>
+                                <div class="workorder-rule">常规业务咨询（客户咨询内容超出知识库内容或未在知识库查询到相关产品时）</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(consultationSection);
+                
+                // 预约投保工单
+                const appointmentSection = document.createElement('div');
+                appointmentSection.className = 'workorder-type';
+                appointmentSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">预约投保工单</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">来电人身份</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                全部
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">场景</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                有投保意向的客户登记此工单
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(appointmentSection);
+                
+                // 举报类型
+                const reportSection = document.createElement('div');
+                reportSection.className = 'workorder-type';
+                reportSection.innerHTML = `
+                    <div class="workorder-type-header">
+                        <div class="workorder-type-title">举报类型</div>
+                    </div>
+                    <div class="workorder-type-content">
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">判断举报类型</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                <div class="workorder-rule">涉及贪污贿赂、滥用职权、玩忽职守、利用权力谋取不当利益、利益输送、徇私舞弊等关键词汇的违纪行为</div>
+                                <div class="workorder-rule">理赔类违纪举报类型：勾结修理厂扩大保险理赔范围；弄虚作假、造假骗保；从修理厂拿回扣、对客户吃拿卡要；利用保险理赔为个人谋私利等</div>
+                                <div class="workorder-rule">存在骗保嫌疑</div>
+                                <div class="workorder-rule">具体操作参考呼入操作手册</div>
+                            </div>
+                        </div>
+                        <div class="workorder-item">
+                            <div class="workorder-item-header">
+                                <div class="workorder-item-number">判断举报对象</div>
+                            </div>
+                            <div class="workorder-item-content">
+                                确认被举报人是否为我司工作人员（业务员、代理人、查勘员、定损员、公估、内勤等工作人员）
+                            </div>
+                        </div>
+                    </div>
+                `;
+                workOrderContainer.appendChild(reportSection);
+                
+                contentArea.appendChild(workOrderContainer);
+            }
+
+            // 切换工具
+            toolBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 更新按钮状态
+                    toolBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 更新当前工具
+                    currentTool = this.dataset.tool;
+                    
+                    // 重新生成内容
+                    generateProcessContent();
+                });
+            });
+            
+            // 初始化生成内容
+            generateProcessContent();
+        });
+    </script>
+</body>
+</html>

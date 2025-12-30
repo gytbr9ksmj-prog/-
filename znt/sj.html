@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险公司工单催办决策助手</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #2c80b9;
+            padding-bottom: 20px;
+        }
+        h1 {
+            color: #2c80b9;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .description {
+            color: #666;
+            font-size: 16px;
+        }
+        .form-section {
+            margin-bottom: 15px;
+            padding: 18px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        h2 {
+            color: #2c80b9;
+            margin-bottom: 12px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+        h2:before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: #2c80b9;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 8px;
+        }
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #444;
+            font-size: 14px;
+        }
+        select, input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        select:focus, input:focus, textarea:focus {
+            border-color: #2c80b9;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(44, 128, 185, 0.2);
+        }
+        input:read-only {
+            background-color: #f5f5f5;
+            color: #888;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .checkbox-item input {
+            width: auto;
+            margin-right: 6px;
+        }
+        .checkbox-item label {
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+        .result-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #e8f4fc;
+            border-radius: 10px;
+            border-left: 5px solid #2c80b9;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .result-section h2 {
+            color: #2c80b9;
+        }
+        .result-content {
+            margin-top: 12px;
+            padding: 18px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .step {
+            margin-bottom: 18px;
+            padding-bottom: 18px;
+            border-bottom: 1px dashed #ddd;
+        }
+        .step:last-child {
+            border-bottom: none;
+        }
+        .step-number {
+            display: inline-block;
+            background: #2c80b9;
+            color: white;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-weight: bold;
+            line-height: 28px;
+        }
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        .special-case {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
+        }
+        .note {
+            font-size: 13px;
+            color: #666;
+            margin-top: 6px;
+            font-style: italic;
+        }
+        .status-note {
+            background-color: #e8f4fc;
+            border-left: 4px solid #2c80b9;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .reference {
+            background-color: #e8f5e9;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+        .reference-title {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 6px;
+        }
+        .highlight {
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #f44336;
+        }
+        .action-item {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        .action-item:before {
+            content: "•";
+            position: absolute;
+            left: 8px;
+            color: #2c80b9;
+            font-weight: bold;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .required:after {
+            content: " *";
+            color: red;
+        }
+        .error-message {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        .same-day-note {
+            background-color: #e8f4fc;
+            border-left: 4px solid #2c80b9;
+            padding: 10px;
+            margin: 12px 0;
+            border-radius: 6px;
+        }
+        .process-flow {
+            background-color: #e8f4fc;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border-left: 4px solid #2c80b9;
+        }
+        .process-title {
+            font-weight: bold;
+            color: #2c80b9;
+            margin-bottom: 8px;
+        }
+        .process-detail {
+            margin: 4px 0;
+        }
+        .escalation-notice {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
+        }
+        .special-org-section {
+            background-color: #fff8e1;
+            border-left: 4px solid #ff9800;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
+        }
+        .special-org-title {
+            font-weight: bold;
+            color: #ff9800;
+            margin-bottom: 8px;
+        }
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .radio-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .radio-item input {
+            width: auto;
+            margin-right: 6px;
+        }
+        .radio-item label {
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+        .annotation {
+            background-color: #e8f4fc;
+            border-left: 4px solid #2c80b9;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .contact-info {
+            background-color: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .checkbox-group, .radio-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .form-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>保险公司工单催办决策助手</h1>
+            <p class="description">根据客户来电情况，快速判断工单处理流程和操作步骤，确保合规高效处理</p>
+        </header>
+
+        <div class="form-section">
+            <h2>工单基本信息与承办人联系情况</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ticketType" class="required">工单类型</label>
+                    <select id="ticketType" required>
+                        <option value="non-complaint" selected>非客诉投诉类工单</option>
+                        <option value="complaint">客诉投诉类工单</option>
+                    </select>
+                    <div class="error-message" id="ticketTypeError">请选择工单类型</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ticketStatus" class="required">工单状态</label>
+                    <select id="ticketStatus" required>
+                        <option value="processing">处理中</option>
+                        <option value="review">审核通过</option>
+                        <option value="archived">归档</option>
+                    </select>
+                    <div class="note">非审核通过和归档，统称为处理中</div>
+                </div>
+            
+                <div class="form-group">
+                    <label for="followUpCount" class="required">催办次数</label>
+                    <input type="number" id="followUpCount" min="1" value="1" required>
+                    <div class="note">根据进入工单时显示的来电次数填写</div>
+                </div>       
+                
+                <div class="form-group">
+                    <label for="handlerStatus" class="required">承办人状态</label>
+                    <select id="handlerStatus" required>
+                        <option value="normal">正常</option>
+                        <option value="unavailable">无法联系/无人接听</option>
+                        <option value="inconvenient">表示不方便处理</option>
+                        <option value="transferred">已调整岗位</option>
+                        <option value="left">已离司</option>
+                        <option value="noPhone">系统中无电话</option>
+                        <option value="wrongPhone">系统中电话错误</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>特殊情况判断</h2>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="sameDayReply">
+                    <label for="sameDayReply">客户要求当天答复</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="extremeEvent">
+                    <label for="extremeEvent">极端事件（自杀、纵火、群诉等）</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="media">
+                    <label for="media">媒体/政府热线来电</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="petition">
+                    <label for="petition">已投诉到信访办</label>
+                </div>
+            </div>
+            <div class="note">注意：勾选任何一项将触发特殊情况处理流程，承办人电话无人接听/无法接通时，需电话通知分公司投诉对接人。分公司投诉对接人电话无人接听/无法接通时根据通讯录进行升级，如均无法接通，则致歉安抚客户并告知客户在工作日会有专人及时跟进处理</div>
+        </div>
+
+        <!-- 更新后的特殊机构判断 -->
+        <div class="form-section">
+            <h2>特殊机构判断</h2>
+            <div class="radio-group">
+                <div class="radio-item">
+                    <input type="radio" id="specialOrgNormal" name="specialOrg" value="normal" checked>
+                    <label for="specialOrgNormal">常规机构</label>
+                </div>
+                <div class="radio-item">
+                    <input type="radio" id="specialOrgHeadquarters" name="specialOrg" value="headquarters">
+                    <label for="specialOrgHeadquarters">总公司意健险部</label>
+                </div>
+                <div class="radio-item">
+                    <input type="radio" id="specialOrgHunan" name="specialOrg" value="hunan">
+                    <label for="specialOrgHunan">湖南分公司</label>
+                </div>
+                <div class="radio-item">
+                    <input type="radio" id="specialOrgZhejiang" name="specialOrg" value="zhejiang">
+                    <label for="specialOrgZhejiang">浙江分公司</label>
+                </div>
+            </div>
+            <div class="note">注意：以下机构适用特殊催办规则，选择后将覆盖常规催办流程</div>
+            
+            <!-- 湖南分公司批注 -->
+            <div id="hunanAnnotation" style="display: none;" class="annotation">
+                涉及车险、团财险、个人非车险、政策健康险的理赔诉求时选择
+            </div>
+            
+            <!-- 浙江分公司特定字段 -->
+            <div id="zhejiangFields" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="zhejiangComplaintType">浙江分公司工单类型</label>
+                        <select id="zhejiangComplaintType">
+                            <option value="normal">普通投诉工单</option>
+                            <option value="1068">1068畅无忧客诉工单</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="zhejiangProductCode">险种代码</label>
+                        <select id="zhejiangProductCode">
+                            <option value="other" selected>其他险种</option>
+                            <option value="1039">1039-综合医疗保险</option>
+                            <option value="1033">1033-中端医疗险</option>
+                            <option value="1107">1107-交通意外安心卡</option>
+                            <option value="1054">1054-中端医疗险（E家安康旗舰版）</option>
+                            <option value="1125">1125-无忧意外伤害保险</option>
+                            <option value="1178">1178-个人意外伤害保险</option>
+                            <option value="1715">1715-E居太平卡</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="zhejiangComplaintReason">投诉原因</label>
+                        <select id="zhejiangComplaintReason">
+                            <option value="underwriting">承保/保险合同变更（保全）</option>
+                            <option value="claims">理赔</option>
+                            <option value="sales">销售</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="zhejiangBranch">三级机构</label>
+                        <select id="zhejiangBranch">
+                            <option value="hangzhou">杭州</option>
+                            <option value="xiaoshan">萧山</option>
+                            <option value="linping">临平</option>
+                            <option value="shaoxing">绍兴</option>
+                            <option value="wenzhou">温州</option>
+                            <option value="jinhua">金华</option>
+                            <option value="lishui">丽水</option>
+                            <option value="jiaxing">嘉兴</option>
+                            <option value="zhoushan">舟山</option>
+                            <option value="huzhou">湖州</option>
+                            <option value="quzhou">衢州</option>
+                            <option value="taizhou">台州</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <h2>处理方案</h2>
+            <div class="result-content" id="resultContent">
+                <!-- 结果将动态生成在这里 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 三级机构通讯录数据 - 更新后的领导人信息
+        const zhejiangContacts = {
+            "hangzhou": { leader: "王燕", leaderPhone: "15397177100" },
+            "xiaoshan": { leader: "唐文韶", leaderPhone: "13588279126" },
+            "linping": { leader: "黄升杰", leaderPhone: "13605708352" },
+            "shaoxing": { leader: "周煦", leaderPhone: "18905752597" },
+            "wenzhou": { leader: "吕俊", leaderPhone: "18667027930" },
+            "jinhua": { leader: "郑建利", leaderPhone: "15857303333" },
+            "lishui": { leader: "赵彬", leaderPhone: "15513497773" },
+            "jiaxing": { leader: "沈筱贤", leaderPhone: "13867308313" },
+            "zhoushan": { leader: "袁锐昌", leaderPhone: "18006650307" },
+            "huzhou": { leader: "赵云良", leaderPhone: "13357124422" },
+            "quzhou": { leader: "司秋萍", leaderPhone: "18505709266" },
+            "taizhou": { leader: "陈玉良", leaderPhone: "13705736901" }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始设置催办次数输入框状态
+            updateFollowUpCountField();
+            
+            // 获取所有表单元素
+            const formElements = [
+                document.getElementById('ticketType'),
+                document.getElementById('ticketStatus'),
+                document.getElementById('followUpCount'),
+                document.getElementById('handlerStatus'),
+                document.getElementById('sameDayReply'),
+                document.getElementById('extremeEvent'),
+                document.getElementById('media'),
+                document.getElementById('petition'),
+                document.getElementById('zhejiangComplaintType'),
+                document.getElementById('zhejiangProductCode'),
+                document.getElementById('zhejiangComplaintReason'),
+                document.getElementById('zhejiangBranch')
+            ];
+            
+            // 为所有表单元素添加事件监听器
+            formElements.forEach(element => {
+                if (element.type === 'checkbox') {
+                    element.addEventListener('change', updateSolution);
+                } else {
+                    element.addEventListener('change', function() {
+                        if (this.id === 'ticketStatus') {
+                            updateFollowUpCountField();
+                        }
+                        updateSolution();
+                    });
+                }
+            });
+            
+            // 为特殊机构单选按钮添加事件监听器
+            const specialOrgRadios = document.querySelectorAll('input[name="specialOrg"]');
+            specialOrgRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    toggleSpecialOrgFields();
+                    updateSolution();
+                });
+            });
+            
+            // 为数字输入框添加输入事件监听
+            document.getElementById('followUpCount').addEventListener('input', updateSolution);
+            
+            // 初始加载时更新处理方案
+            updateSolution();
+        });
+        
+        function toggleSpecialOrgFields() {
+            const specialOrg = document.querySelector('input[name="specialOrg"]:checked').value;
+            const zhejiangFields = document.getElementById('zhejiangFields');
+            const hunanAnnotation = document.getElementById('hunanAnnotation');
+            
+            // 显示/隐藏浙江分公司特定字段
+            if (specialOrg === 'zhejiang') {
+                zhejiangFields.style.display = 'block';
+            } else {
+                zhejiangFields.style.display = 'none';
+            }
+            
+            // 显示/隐藏湖南分公司批注
+            if (specialOrg === 'hunan') {
+                hunanAnnotation.style.display = 'block';
+            } else {
+                hunanAnnotation.style.display = 'none';
+            }
+        }
+        
+        function updateFollowUpCountField() {
+            const ticketStatus = document.getElementById('ticketStatus').value;
+            const followUpCountField = document.getElementById('followUpCount');
+            
+            // 如果工单状态是审核通过或归档，设置催办次数为1并设为只读
+            if (ticketStatus === 'review' || ticketStatus === 'archived') {
+                followUpCountField.value = 1;
+                followUpCountField.readOnly = true;
+            } else {
+                followUpCountField.readOnly = false;
+            }
+        }
+        
+        function updateSolution() {
+            // 获取表单值
+            const ticketType = document.getElementById('ticketType').value;
+            const followUpCount = parseInt(document.getElementById('followUpCount').value) || 1;
+            const ticketStatus = document.getElementById('ticketStatus').value;
+            const sameDayReply = document.getElementById('sameDayReply').checked;
+            const extremeEvent = document.getElementById('extremeEvent').checked;
+            const media = document.getElementById('media').checked;
+            const petition = document.getElementById('petition').checked;
+            const handlerStatus = document.getElementById('handlerStatus').value;
+            const specialOrg = document.querySelector('input[name="specialOrg"]:checked').value;
+            const zhejiangComplaintType = document.getElementById('zhejiangComplaintType').value;
+            const zhejiangProductCode = document.getElementById('zhejiangProductCode').value;
+            const zhejiangComplaintReason = document.getElementById('zhejiangComplaintReason').value;
+            const zhejiangBranch = document.getElementById('zhejiangBranch').value;
+            
+            // 验证表单
+            if (!validateForm()) {
+                return;
+            }
+            
+            // 更新浙江分公司字段的显示/隐藏
+            updateZhejiangFieldsVisibility(specialOrg, ticketStatus, ticketType, sameDayReply || extremeEvent || media || petition, handlerStatus, zhejiangComplaintType, zhejiangProductCode, zhejiangComplaintReason);
+            
+            // 生成处理方案
+            const result = generateSolution(
+                ticketType, 
+                followUpCount, 
+                ticketStatus, 
+                sameDayReply, 
+                extremeEvent, 
+                media, 
+                petition, 
+                handlerStatus,
+                specialOrg,
+                zhejiangComplaintType,
+                zhejiangProductCode,
+                zhejiangComplaintReason,
+                zhejiangBranch
+            );
+            
+            // 显示结果
+            document.getElementById('resultContent').innerHTML = result;
+        }
+        
+        function updateZhejiangFieldsVisibility(specialOrg, ticketStatus, ticketType, specialCase, handlerStatus, complaintType, productCode, complaintReason) {
+            const zhejiangFields = document.getElementById('zhejiangFields');
+            const complaintTypeField = document.getElementById('zhejiangComplaintType').parentElement;
+            const productCodeField = document.getElementById('zhejiangProductCode').parentElement;
+            const complaintReasonField = document.getElementById('zhejiangComplaintReason').parentElement;
+            const branchField = document.getElementById('zhejiangBranch').parentElement;
+            
+            // 如果不是浙江分公司，隐藏所有浙江字段
+            if (specialOrg !== 'zhejiang') {
+                zhejiangFields.style.display = 'none';
+                return;
+            }
+            
+            // 如果工单状态是审核通过或归档，隐藏浙江分公司特定字段
+            if (ticketStatus === 'review' || ticketStatus === 'archived') {
+                zhejiangFields.style.display = 'none';
+                return;
+            }
+            
+            // 如果是非投诉类工单且没有勾选特殊情况，隐藏浙江分公司特定字段
+            if (ticketType === 'non-complaint' && !specialCase) {
+                zhejiangFields.style.display = 'none';
+                return;
+            }
+            
+            // 如果是投诉类工单但没有勾选特殊情况，且催办次数≤2，隐藏浙江分公司特定字段
+            if (ticketType === 'complaint' && !specialCase) {
+                const followUpCount = parseInt(document.getElementById('followUpCount').value) || 1;
+                if (followUpCount <= 2) {
+                    zhejiangFields.style.display = 'none';
+                    return;
+                }
+            }
+            
+            // 显示浙江字段
+            zhejiangFields.style.display = 'block';
+            
+            // 默认显示所有字段
+            complaintTypeField.style.display = 'block';
+            productCodeField.style.display = 'block';
+            complaintReasonField.style.display = 'block';
+            branchField.style.display = 'block';
+            
+            // 根据条件隐藏特定字段
+            if (complaintType === '1068') {
+                // 1068畅无忧工单：隐藏投诉原因、险种代码、三级机构
+                complaintReasonField.style.display = 'none';
+                productCodeField.style.display = 'none';
+                branchField.style.display = 'none';
+            }
+        }
+        
+        function validateForm() {
+            let isValid = true;
+            
+            // 验证工单类型
+            const ticketType = document.getElementById('ticketType').value;
+            if (!ticketType) {
+                document.getElementById('ticketTypeError').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('ticketTypeError').style.display = 'none';
+            }
+            
+            // 验证催办次数
+            const followUpCount = document.getElementById('followUpCount').value;
+            if (!followUpCount || followUpCount < 1) {
+                // 可以添加错误提示
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        function generateSolution(ticketType, followUpCount, ticketStatus, sameDayReply, extremeEvent, media, petition, handlerStatus, specialOrg, zhejiangComplaintType, zhejiangProductCode, zhejiangComplaintReason, zhejiangBranch) {
+            let resultHTML = '';
+            const specialCase = sameDayReply || extremeEvent || media || petition;
+            const isClosedStatus = ticketStatus === 'review' || ticketStatus === 'archived';
+            let needPhoneNotify = false;
+            
+            // 特殊机构处理
+            if (specialOrg !== 'normal') {
+                resultHTML += '<div class="special-org-section">';
+                resultHTML += '<div class="special-org-title">特殊机构处理流程</div>';
+                
+                if (specialOrg === 'hunan') {
+                    resultHTML += generateHunanSolution(followUpCount, handlerStatus, specialCase);
+                } else if (specialOrg === 'headquarters') {
+                    resultHTML += generateHeadquartersSolution(followUpCount, specialCase);
+                } else if (specialOrg === 'zhejiang') {
+                    resultHTML += generateZhejiangSolution(followUpCount, zhejiangComplaintType, zhejiangProductCode, zhejiangComplaintReason, zhejiangBranch, handlerStatus, ticketType, specialCase, isClosedStatus);
+                }
+                
+                resultHTML += '</div>';
+            }
+            
+            // 如果不是特殊机构或特殊机构不覆盖常规流程，显示常规处理流程
+            if (specialOrg === 'normal' || 
+                (specialOrg === 'zhejiang' && (
+                    isClosedStatus || 
+                    (ticketType === 'non-complaint' && !specialCase) ||
+                    (ticketType === 'complaint' && !specialCase && followUpCount <= 2)
+                ))) {
+                // 客服处理流程
+                resultHTML += '<div class="step">';
+                resultHTML += '<div class="step-title"><span class="step-number">1</span>客服处理流程</div>';
+                resultHTML += '<div class="process-flow">';
+                resultHTML += '<div class="process-title">处理流程</div>';
+                
+                // 工单状态处理
+                if (isClosedStatus) {
+                    resultHTML += '<div class="process-detail">需要重新登记客诉工单。</div>';
+                } else {
+                    resultHTML += '<div class="process-detail">在原有客诉工单中备注来电情况并催办工单。</div>';
+                }
+                
+                // 特殊情况处理
+                if (specialCase) {
+                    resultHTML += '<div class="special-case">此来电属于特殊情况，必须电话通知承办人。</div>';
+                    needPhoneNotify = true;
+                    
+                    // 媒体特殊处理
+                    if (media) {
+                        resultHTML += '<div class="process-detail">使用媒体专用话术，不回答任何问题。</div>';
+                        resultHTML += '<div class="reference">';
+                        resultHTML += '<div class="reference-title">媒体专用话术：</div>';
+                        resultHTML += '<p>"感谢您对我们公司的关注，根据公司新闻管理的规定，接受媒体采访由专人负责，请留下您的联系方式，我马上通知相关部门尽快与您联系。"</p>';
+                        resultHTML += '</div>';
+                    }
+                    
+                    // 信访特殊处理
+                    if (petition) {
+                        resultHTML += '<div class="process-detail">需要通知深圳专家组，由深圳专家客服上报至财险总公司叶桂骊老师。</div>';
+                    }
+                    
+                    // 承办人联系处理
+                    if (handlerStatus === 'normal') {
+                        resultHTML += '<div class="process-detail">正常联系承办人，告知特殊情况。</div>';
+                    } else if (handlerStatus === 'unavailable') {
+                        resultHTML += '<div class="escalation-notice">承办人电话无人接听/无法接通时，需电话通知分公司投诉对接人。分公司投诉对接人电话无人接听/无法接通时根据通讯录进行升级，如均无法接通，则致歉安抚客户并告知客户在工作日会有专人及时跟进处理。</div>';
+                    } else if (handlerStatus === 'inconvenient') {
+                        resultHTML += '<div class="process-detail">承办人表示不方便处理，请其协助通知转对应老师跟进。</div>';
+                    } else if (handlerStatus === 'transferred') {
+                        resultHTML += '<div class="process-detail">承办人已调整岗位，请其协助通知对应老师跟进。</div>';
+                    } else if (handlerStatus === 'left') {
+                        resultHTML += '<div class="escalation-notice">承办人已离司，按工单承办人电话无法接通处理，需电话通知分公司投诉对接人。</div>';
+                    } else if (handlerStatus === 'noPhone') {
+                        resultHTML += '<div class="process-detail">工单承办人在客诉系统中未显示电话，可从知识库通讯录查找。</div>';
+                    } else if (handlerStatus === 'wrongPhone') {
+                        resultHTML += '<div class="process-detail">工单承办人在客诉系统中电话错误，在工单中注明客户本次来电情况即可。</div>';
+                    }
+                } else {
+                    // 非特殊情况下的催办处理
+                    if (ticketType === 'non-complaint') {
+                        if (followUpCount <= 2) {
+                            resultHTML += '<div class="process-detail">无需电话通知。</div>';
+                            needPhoneNotify = false;
+                        } else {
+                            resultHTML += '<div class="process-detail">需要电话通知承办人。</div>';
+                            needPhoneNotify = true;
+                            
+                            // 承办人具体状态处理
+                            if (handlerStatus !== 'normal') {
+                                resultHTML += '<div class="warning">承办人状态异常，处理方式如下：</div>';
+                                
+                                if (handlerStatus === 'unavailable') {
+                                    resultHTML += '<div class="process-detail">承办人电话无人接听/无法接通时，无需通知分公司投诉对接人，仅在工单中备注即可。</div>';
+                                } else if (handlerStatus === 'inconvenient') {
+                                    resultHTML += '<div class="process-detail">承办人表示不方便处理，请其协助通知转对应老师跟进。</div>';
+                                } else if (handlerStatus === 'transferred') {
+                                    resultHTML += '<div class="process-detail">承办人已调整岗位，请其协助通知对应老师跟进。</div>';
+                                } else if (handlerStatus === 'left') {
+                                    resultHTML += '<div class="process-detail">承办人已离司，无需通知分公司投诉对接人，仅在工单中备注即可。</div>';
+                                } else if (handlerStatus === 'noPhone') {
+                                    resultHTML += '<div class="process-detail">工单承办人在客诉系统中未显示电话，可从知识库通讯录查找。</div>';
+                                } else if (handlerStatus === 'wrongPhone') {
+                                    resultHTML += '<div class="process-detail">工单承办人在客诉系统中电话错误，在工单中注明客户本次来电情况即可。</div>';
+                                }
+                            }
+                        }
+                    } else if (ticketType === 'complaint') {
+                        if (followUpCount <= 2) {
+                            resultHTML += '<div class="process-detail">无需电话通知。</div>';
+                            needPhoneNotify = false;
+                        } else if (followUpCount > 2 && followUpCount < 5) {
+                            resultHTML += '<div class="process-detail">需要电话催办分公司投诉岗。</div>';
+                            needPhoneNotify = true;
+                            
+                            // 承办人具体状态处理
+                            if (handlerStatus !== 'normal') {
+                                resultHTML += '<div class="warning">承办人状态异常，处理方式如下：</div>';
+                                
+                                if (handlerStatus === 'unavailable') {
+                                    resultHTML += '<div class="process-detail">承办人电话无人接听/无法接通时，无需通知分公司投诉对接人，仅在工单中备注即可。</div>';
+                                } else if (handlerStatus === 'inconvenient') {
+                                    resultHTML += '<div class="process-detail">承办人表示不方便处理，请其协助通知转对应老师跟进。</div>';
+                                } else if (handlerStatus === 'transferred') {
+                                    resultHTML += '<div class="process-detail">承办人已调整岗位，请其协助通知对应老师跟进。</div>';
+                                } else if (handlerStatus === 'left') {
+                                    resultHTML += '<div class="process-detail">承办人已离司，无需通知分公司投诉对接人，仅在工单中备注即可。</div>';
+                                } else if (handlerStatus === 'noPhone') {
+                                    resultHTML += '<div class="process-detail">工单承办人在客诉系统中未显示电话，可从知识库通讯录查找。</div>';
+                                } else if (handlerStatus === 'wrongPhone') {
+                                    resultHTML += '<div class="process-detail">工单承办人在客诉系统中电话错误，在工单中注明客户本次来电情况即可。</div>';
+                                }
+                            }
+                        } else if (followUpCount === 5) {
+                            resultHTML += '<div class="process-detail">需要电话催办分公司部门长/负责人/升级联系人。</div>';
+                            needPhoneNotify = true;
+                        } else if (followUpCount > 5) {
+                            resultHTML += '<div class="process-detail">需要电话催办分公司分管总。</div>';
+                            needPhoneNotify = true;
+                        }
+                    }
+                }
+                
+                // 仅在有电话通知的情况下显示注意事项
+                if (needPhoneNotify) {
+                    resultHTML += '<div class="same-day-note">';
+                    resultHTML += '<p><strong>注意：</strong>若客户于同一天内多次来电催办，且符合客服电话外呼催办时，则客服在当天内仅升级催办1次，无需在当天内重复外呼催办，但需在工单中备注客户来电诉求。</p>';
+                    resultHTML += '</div>';
+                }
+                
+                resultHTML += '</div>';
+                resultHTML += '</div>';
+            }
+            
+            // 工单备注要求
+            resultHTML += '<div class="step">';
+            resultHTML += '<div class="step-title"><span class="step-number">2</span>工单备注要求</div>';
+            resultHTML += '<p>客服需在工单流程备注每次催办信息，需包含：</p>';
+            resultHTML += '<ul>';
+            resultHTML += '<li>客户催办诉求</li>';
+            resultHTML += '<li>客服外呼催办对象</li>';
+            resultHTML += '<li>催办结果</li>';
+            resultHTML += '<li>特殊情况说明（如适用）</li>';
+            resultHTML += '</ul>';
+            resultHTML += '</div>';
+            
+            return resultHTML;
+        }
+        
+        // 湖南分公司特殊规则
+        function generateHunanSolution(followUpCount, handlerStatus, specialCase) {
+            let resultHTML = '';
+            
+            if (specialCase) {
+                resultHTML += '<div class="process-detail">需依次升级：查勘定损→客诉承办人→何东升总：18900712272→部门总陈道0731-85385911、18975112750，如均无法接通，则安抚客户并告知在工作日会有专人及时跟进处理。</div>';
+            } else {
+                if (followUpCount <= 2) {
+                    resultHTML += '<div class="process-detail">联系查勘定损员。</div>';
+                } else if (followUpCount === 3) {
+                    resultHTML += '<div class="process-detail">联系客诉工单承办人。</div>';
+                } else if (followUpCount === 4) {
+                    resultHTML += '<div class="process-detail">联系何东升总：18900712272。</div>';
+                } else if (followUpCount >= 5) {
+                    resultHTML += '<div class="process-detail">联系部门总陈道：0731-85385911、18975112750。</div>';
+                }
+                
+                if (handlerStatus !== 'normal') {
+                    resultHTML += '<div class="process-detail">工单备注无需继续升级。</div>';
+                }
+            }
+            
+            return resultHTML;
+        }
+        
+        // 总公司意健险部特殊规则
+        function generateHeadquartersSolution(followUpCount, specialCase) {
+            let resultHTML = '';
+            
+            if (followUpCount <= 2) {
+                resultHTML += '<div class="process-detail">意健险集中作业案件理赔问题转接呼入太财中端医疗险专线。</div>';
+                if (specialCase) {
+                    resultHTML += '<div class="process-detail">工作时间通过易享太平群通知，非工作时间则电话催办。</div>';
+                }
+            } else {
+                resultHTML += '<div class="process-detail">意健集中作业案件理赔问题优先转接呼入太财中端医疗专线，转通则工单催办，如未转通工单催办并通过易享太平群催办。</div>';
+            }
+            
+            return resultHTML;
+        }
+        
+        // 浙江分公司特殊规则 - 完全重写
+        function generateZhejiangSolution(followUpCount, complaintType, productCode, complaintReason, branch, handlerStatus, ticketType, specialCase, isClosedStatus) {
+            let resultHTML = '';
+            
+            // 如果工单状态是审核通过或归档，按照常规机构处理
+            if (isClosedStatus) {
+                resultHTML += '<div class="process-detail">需要重新登记客诉工单。</div>';
+                return resultHTML;
+            }
+            
+            // 如果是非投诉类工单且没有勾选特殊情况，按照常规机构处理
+            if (ticketType === 'non-complaint' && !specialCase) {
+                resultHTML += '<div class="process-detail">按照常规机构规则处理。</div>';
+                return resultHTML;
+            }
+            
+            // 1068畅无忧工单特殊处理
+            if (complaintType === '1068') {
+                resultHTML += '<div class="process-detail">无需电话通知，仅工单备注。</div>';
+                return resultHTML;
+            }
+            
+            // 特殊情况处理
+            if (specialCase) {
+                resultHTML += '<div class="special-case">此来电属于特殊情况，按照特殊升级规则处理。</div>';
+                resultHTML += generateZhejiangSpecialCase(followUpCount, productCode, complaintReason, branch);
+            } else {
+                // 非特殊情况处理
+                resultHTML += generateZhejiangNormalCase(followUpCount, productCode, complaintReason, branch);
+            }
+            
+            return resultHTML;
+        }
+        
+        // 浙江分公司特殊情况处理
+        function generateZhejiangSpecialCase(followUpCount, productCode, complaintReason, branch) {
+            let resultHTML = '';
+            
+            // 检查是否属于特定险种（1039、1033、1107、1054）且投诉原因为承保、销售、其他
+            const isSpecialProduct = ['1039', '1033', '1107', '1054'].includes(productCode);
+            const isNonClaimsReason = ['underwriting', 'sales', 'other'].includes(complaintReason);
+            
+            // 情况1: 客诉工单诉求原因为承保/保险合同变更（保全）/理赔/销售时
+            if (complaintReason === 'underwriting' || complaintReason === 'claims' || complaintReason === 'sales') {
+                // 检查是否属于特定险种且非理赔原因
+                if (isSpecialProduct && isNonClaimsReason) {
+                    // 新增规则：特定险种且原因为承保、销售、其他时，按照"诉求原因不为承保/保险合同变更（保全）/理赔/销售"的规则执行
+                    resultHTML += '<div class="process-detail">按照特殊情况升级规则：</div>';
+                    resultHTML += '<div class="action-item">1. 工单承办人</div>';
+                    resultHTML += '<div class="action-item">2. 章莉：0571-28869956，13625712656</div>';
+                    resultHTML += '<div class="action-item">3. 升级人陈杭：0571-28909571，15067157525</div>';
+                    resultHTML += '<div class="action-item">4. 客户运营部分管总吴琳炜：0571-28869906，18617055992</div>';
+                } else if (isSpecialProduct && complaintReason === 'claims') {
+                    // 情况3: 投诉工单的险种代码为1039、1033、1107、1054且投诉原因为理赔
+                    resultHTML += '<div class="process-detail">按照特殊情况升级规则：</div>';
+                    resultHTML += '<div class="action-item">1. 工单承办人</div>';
+                    resultHTML += '<div class="action-item">2. 俞玮珂：0571-28901575，15068810168</div>';
+                    resultHTML += '<div class="action-item">3. 王芸：0571-28052127，13588292651</div>';
+                } else if (productCode === '1125' || productCode === '1178' || productCode === '1715') {
+                    // 情况4: 险种代码为1125、1178、1715
+                    resultHTML += '<div class="process-detail">按照特殊情况升级规则：</div>';
+                    resultHTML += '<div class="action-item">1. 工单承办人</div>';
+                    resultHTML += '<div class="action-item">2. 吴漫茜：0571-28312928，15390760319</div>';
+                    resultHTML += '<div class="action-item">3. 王箫箫：0571-28968905，18926752601</div>';
+                    resultHTML += '<div class="action-item">4. 王芸：0571-28052127，13588292651</div>';
+                    resultHTML += '<div class="action-item">5. 宗甲兴：0571-88720565，13456872281</div>';
+                } else {
+                    // 情况1: 其他险种，诉求原因为承保/保险合同变更（保全）/理赔/销售
+                    resultHTML += '<div class="process-detail">按照特殊情况升级规则：</div>';
+                    resultHTML += '<div class="action-item">1. 工单承办人</div>';
+                    
+                    // 查找三级机构联系人信息
+                    const contact = zhejiangContacts[branch];
+                    if (contact) {
+                        resultHTML += '<div class="action-item">2. 通知对应三级机构领导：' + contact.leader + '，电话：' + contact.leaderPhone + '</div>';
+                    }
+                    
+                    resultHTML += '<div class="action-item">3. 章莉：0571-28869956，13625712656</div>';
+                    resultHTML += '<div class="action-item">4. 升级人陈杭：0571-28909571，15067157525</div>';
+                    resultHTML += '<div class="action-item">5. 客户运营部分管总吴琳炜：0571-28869906，18617055992</div>';
+                }
+            } else {
+                // 情况2: 客诉工单诉求原因不为承保/保险合同变更（保全）/理赔/销售时
+                resultHTML += '<div class="process-detail">按照特殊情况升级规则：</div>';
+                resultHTML += '<div class="action-item">1. 工单承办人</div>';
+                resultHTML += '<div class="action-item">2. 章莉：0571-28869956，13625712656</div>';
+                resultHTML += '<div class="action-item">3. 升级人陈杭：0571-28909571，15067157525</div>';
+                resultHTML += '<div class="action-item">4. 客户运营部分管总吴琳炜：0571-28869906，18617055992</div>';
+            }
+            
+            return resultHTML;
+        }
+        
+        // 浙江分公司非特殊情况处理
+        function generateZhejiangNormalCase(followUpCount, productCode, complaintReason, branch) {
+            let resultHTML = '';
+            
+            // 检查是否属于特定险种（1039、1033、1107、1054）且投诉原因为承保、销售、其他
+            const isSpecialProduct = ['1039', '1033', '1107', '1054'].includes(productCode);
+            const isNonClaimsReason = ['underwriting', 'sales', 'other'].includes(complaintReason);
+            
+            if (followUpCount <= 2) {
+                resultHTML += '<div class="process-detail">工单流程备注催办信息，无需电话通知。</div>';
+            } else {
+                // 情况1: 客诉工单诉求原因为承保/保险合同变更（保全）/理赔/销售时
+                if (complaintReason === 'underwriting' || complaintReason === 'claims' || complaintReason === 'sales') {
+                    // 检查是否属于特定险种且非理赔原因
+                    if (isSpecialProduct && isNonClaimsReason) {
+                        // 新增规则：特定险种且原因为承保、销售、其他时，按照"诉求原因不为承保/保险合同变更（保全）/理赔/销售"的规则执行
+                        if (followUpCount > 2 && followUpCount < 5) {
+                            resultHTML += '<div class="process-detail">通知章莉：0571-28869956，13625712656</div>';
+                        } else if (followUpCount === 5) {
+                            resultHTML += '<div class="process-detail">通知升级人陈杭：0571-28909571，15067157525</div>';
+                        } else if (followUpCount > 5) {
+                            resultHTML += '<div class="process-detail">通知客户运营部分管总吴琳炜：0571-28869906，18617055992</div>';
+                        }
+                    } else if (isSpecialProduct && complaintReason === 'claims') {
+                        // 情况3: 投诉工单的险种代码为1039、1033、1107、1054且投诉原因为理赔
+                        if (followUpCount > 2 && followUpCount < 5) {
+                            resultHTML += '<div class="process-detail">通知投诉对接人：俞玮珂：0571-28901575，15068810168</div>';
+                        } else if (followUpCount === 5 || followUpCount > 5) {
+                            resultHTML += '<div class="process-detail">通知升级联系人：王芸：0571-28052127，13588292651</div>';
+                        }
+                    } else if (productCode === '1125' || productCode === '1178' || productCode === '1715') {
+                        // 情况4: 险种代码为1125、1178、1715
+                        if (followUpCount > 2 && followUpCount < 5) {
+                            resultHTML += '<div class="process-detail">通知投诉对接人：吴漫茜：0571-28312928，15390760319</div>';
+                        } else if (followUpCount === 5 || followUpCount > 5) {
+                            resultHTML += '<div class="process-detail">通知升级联系人：王箫箫：0571-28968905，18926752601</div>';
+                        }
+                    } else {
+                        // 情况1: 其他险种，诉求原因为承保/保险合同变更（保全）/理赔/销售
+                        if (followUpCount > 2 && followUpCount < 5) {
+                            // 查找三级机构联系人信息
+                            const contact = zhejiangContacts[branch];
+                            if (contact) {
+                                resultHTML += '<div class="process-detail">通知对应三级机构领导：' + contact.leader + '，电话：' + contact.leaderPhone + '</div>';
+                            }
+                        } else if (followUpCount === 5) {
+                            resultHTML += '<div class="process-detail">通知升级人陈杭：0571-28909571，15067157525</div>';
+                        } else if (followUpCount > 5) {
+                            resultHTML += '<div class="process-detail">通知客户运营部分管总吴琳炜：0571-28869906，18617055992</div>';
+                        }
+                    }
+                } else {
+                    // 情况2: 客诉工单诉求原因不为承保/保险合同变更（保全）/理赔/销售时
+                    if (followUpCount > 2 && followUpCount < 5) {
+                        resultHTML += '<div class="process-detail">通知章莉：0571-28869956，13625712656</div>';
+                    } else if (followUpCount === 5) {
+                        resultHTML += '<div class="process-detail">通知升级人陈杭：0571-28909571，15067157525</div>';
+                    } else if (followUpCount > 5) {
+                        resultHTML += '<div class="process-detail">通知客户运营部分管总吴琳炜：0571-28869906，18617055992</div>';
+                    }
+                }
+            }
+            
+            return resultHTML;
+        }
+    </script>
+</body>
+</html>
